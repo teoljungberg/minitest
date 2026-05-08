@@ -218,14 +218,17 @@ module Minitest
       end
 
       opts.on "-W[error]", String, "Turn Ruby warnings into errors" do |s|
-        options[:Werror] = true
         case s
         when "error", "all", nil then
+          options[:Werror] = true
           require_relative "minitest/error_on_warning"
           $VERBOSE = true
           ::Warning[:deprecated] = true
+        when /\A([0-2])\z/ then
+          $VERBOSE = { "0" => nil, "1" => false, "2" => true }.fetch($1)
         else
           if ::Warning.categories.include? s.to_sym then
+            options[:Werror] = true
             ::Warning[s.to_sym] = true
           else
             warn "Unknown warning category: %p" % [s]
